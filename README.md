@@ -2,8 +2,6 @@
 
 API em Django REST Framework onde a cafeteria cadastra clientes e dá pontos de fidelidade a cada compra.
 
-> Estrutura inicial: o projeto já roda, mas o app `clientes` ainda está vazio. Cada membro implementa a sua parte (ver tabela no final) e abre um Pull Request.
-
 ## Como rodar
 
 ```bash
@@ -15,9 +13,9 @@ python manage.py createsuperuser   # opcional, para usar o /admin
 python manage.py runserver
 ```
 
-Quando o app `clientes` estiver pronto, abra <http://127.0.0.1:8000/api/clientes/> (o DRF mostra uma página para testar no navegador).
+Abra <http://127.0.0.1:8000/api/clientes/> (o DRF mostra uma página para testar no navegador).
 
-Testes (quando existirem): `python manage.py test`
+Testes: `python manage.py test`
 
 ## Recurso principal: `clientes`
 
@@ -58,21 +56,26 @@ Resposta: o cliente atualizado, com o campo extra `pontos_ganhos`. Se `valor_com
 ## Estrutura
 
 ```
-config/            configurações do projeto (settings, urls) - já pronto
-clientes/          app do recurso principal - cada membro implementa a sua parte
+config/            configurações do projeto (settings, urls)
+clientes/
+  models.py        modelo Cliente + regra do nível
+  admin.py         cadastro no /admin
+  serializers.py   validações (e-mail único, pontos >= 0, valor_compra > 0)
+  filters.py       filtro ?nivel=
+  views.py         ViewSet + ação adicionar_pontos
+  urls.py          rotas do app
+  tests.py         testes automáticos
 ```
 
-## Divisão do trabalho (preencher os nomes)
+## Divisão do trabalho
 
-Cada pessoa trabalha numa branch própria e abre um Pull Request para a `main`. O líder revisa e faz o merge.
+| Parte | Responsável |
+|---|---|
+| Repositório, configuração, serializers, rotas, ação `adicionar_pontos`, testes e revisão dos PRs | Lauro (líder) |
+| Modelo `Cliente`, admin e migrations | Lima |
+| Apresentação do projeto | Izaque |
 
-| Parte | Responsável | Branch |
-|---|---|---|
-| Repositório, `settings`/`urls`, README e revisão dos PRs | Lauro (líder) | `main` |
-| Modelo `Cliente`, migrations e admin | | `feat/modelo` |
-| Serializers, validações e filtro `?nivel=` | | `feat/serializers-filtro` |
-| ViewSet, rotas e ação `adicionar_pontos` | | `feat/views-pontos` |
-| Testes automáticos e exemplos de requisição | | `feat/testes` |
+Fluxo: cada pessoa trabalha numa branch própria e abre um Pull Request para a `main`; o líder revisa e faz o merge.
 
 ## Prévia da Entrega 2
 

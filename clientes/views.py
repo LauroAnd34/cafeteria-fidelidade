@@ -1,3 +1,29 @@
-from django.shortcuts import render
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
-# Create your views here.
+from .filters import ClienteFilter
+from .models import Cliente
+from .serializers import AdicionarPontosSerializer, ClienteSerializer
+
+
+class ClienteViewSet(viewsets.ModelViewSet):
+    """CRUD de clientes. Filtro por nível: /api/clientes/?nivel=prata"""
+
+    queryset = Cliente.objects.all()
+    serializer_class = ClienteSerializer
+    filterset_class = ClienteFilter
+
+    @action(detail=True, methods=["post"], url_path="adicionar_pontos")
+    def adicionar_pontos(self, request, pk=None):
+        """POST /api/clientes/{id}/adicionar_pontos/  corpo: {"valor_compra": 57.90}
+        Dá 1 ponto a cada R$ 10,00 (arredonda para baixo); o nível é atualizado pelo modelo."""
+        cliente = self.get_object()
+        entrada = AdicionarPontosSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        ganhos = int(entrada.validated_data["valor_compra"] // 10)
+        cliente.pontos += ganhos
+        cliente.save()
+        dados = ClienteSerializer(cliente).data
+        dados["pontos_ganhos"] = ganhos
+        return Response(dados, status=status.HTTP_200_OK)
