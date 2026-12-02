@@ -1,3 +1,44 @@
+from django.core.validators import MinValueValidator
 from django.db import models
 
-# Create your models here.
+
+class Cliente(models.Model):
+    class Nivel(models.TextChoices):
+        BRONZE = "bronze", "Bronze"
+        PRATA = "prata", "Prata"
+        OURO = "ouro", "Ouro"
+
+    # Regra do nível: prata a partir de 100 pontos e ouro a partir de 300
+    PONTOS_PRATA = 100
+    PONTOS_OURO = 300
+
+    nome = models.CharField(max_length=100)
+    email = models.EmailField(unique=True)
+    telefone = models.CharField(max_length=20, blank=True)
+    pontos = models.PositiveIntegerField(default=0, validators=[MinValueValidator(0)])
+    nivel = models.CharField(
+        max_length=10,
+        choices=Nivel.choices,
+        default=Nivel.BRONZE,
+        editable=False,
+    )
+    data_cadastro = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["nome"]
+
+    def __str__(self):
+        return f"{self.nome} ({self.nivel})"
+
+    @classmethod
+    def calcular_nivel(cls, pontos):
+        if pontos >= cls.PONTOS_OURO:
+            return cls.Nivel.OURO
+        if pontos >= cls.PONTOS_PRATA:
+            return cls.Nivel.PRATA
+        return cls.Nivel.BRONZE
+
+    def save(self, *args, **kwargs):
+        # o nível sempre acompanha os pontos
+        self.nivel = self.calcular_nivel(self.pontos)
+        super().save(*args, **kwargs)
