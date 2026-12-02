@@ -67,13 +67,15 @@ clientes/
   tests.py         testes automáticos
 ```
 
-## Divisão do trabalho
+## Equipe e divisão do trabalho
 
-| Parte | Responsável |
+| Integrante | Parte |
 |---|---|
-| Repositório, configuração, serializers, rotas, ação `adicionar_pontos`, testes e revisão dos PRs | Lauro (líder) |
-| Modelo `Cliente`, admin e migrations | Lima |
-| Apresentação do projeto | Izaque |
+| Lauro Andrade Silva (líder) | Repositório, configuração, serializers, rotas, ação `adicionar_pontos` e revisão dos PRs |
+| Allan Lima Alves | Modelo `Cliente`, admin e migrations |
+| Izaque de Brito Silva | Apresentação do projeto |
+| Felipe Robledo Carvalho Torres | Testes da API e exemplos de requisição para a apresentação |
+| Caio Eduardo Lima Araújo | Preparação da Entrega 2 (`Compra`, `Produto`, `Resgate`) |
 
 Fluxo: cada pessoa trabalha numa branch própria e abre um Pull Request para a `main`; o líder revisa e faz o merge.
 
