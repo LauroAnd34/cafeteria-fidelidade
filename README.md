@@ -71,11 +71,11 @@ clientes/
 
 | Integrante | Parte |
 |---|---|
-| Lauro Andrade Silva (líder) | Repositório, configuração, serializers, rotas, ação `adicionar_pontos` e revisão dos PRs |
-| Allan Lima Alves | Modelo `Cliente`, admin e migrations |
-| Izaque de Brito Silva | Apresentação do projeto |
-| Felipe Robledo Carvalho Torres | Testes da API e exemplos de requisição para a apresentação |
-| Caio Eduardo Lima Araújo | Preparação da Entrega 2 (`Compra`, `Produto`, `Resgate`) |
+| Lauro Andrade Silva (líder) | Repositório, revisão e merge dos PRs, testes automáticos, ajudar quem travar |
+| Izaque de Brito Silva | Apresentação de sexta (roteiro e demonstração) + exemplos de uso no README |
+| Allan Lima Alves | Modelo `Cliente` + admin + migrations |
+| Felipe Robledo Carvalho Torres | Serializer, validações (e-mail único, pontos ≥ 0) e filtro `?nivel=` |
+| Caio Eduardo Lima Araújo | Rotas, views e a ação `adicionar_pontos` (pontos e nível) |
 
 Fluxo: cada pessoa trabalha numa branch própria e abre um Pull Request para a `main`; o líder revisa e faz o merge.
 
