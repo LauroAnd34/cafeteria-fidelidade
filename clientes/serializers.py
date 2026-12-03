@@ -9,7 +9,7 @@ class ClienteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cliente
         fields = ['id', 'nome', 'email', 'telefone', 'pontos', 'nivel', 'data_cadastro']
-        read_only_fields = ['nivel', 'data_cadastro']
+        read_only_fields = ['id', 'nivel', 'data_cadastro']
 
     def validate_pontos(self, value):
         if value < 0:
