@@ -71,11 +71,10 @@ clientes/
 
 | Integrante | Parte |
 |---|---|
-| Lauro Andrade Silva (líder) | Repositório, revisão e merge dos PRs, testes automáticos, ajudar quem travar |
+| Lauro Andrade Silva (líder) | Repositório, revisão e merge dos PRs, rotas, views e a ação `adicionar_pontos`, testes automáticos |
 | Izaque de Brito Silva | Apresentação de sexta (roteiro e demonstração) + exemplos de uso no README |
 | Allan Lima Alves | Modelo `Cliente` + admin + migrations |
 | Felipe Robledo Carvalho Torres | Serializer, validações (e-mail único, pontos ≥ 0) e filtro `?nivel=` |
-| Caio Eduardo Lima Araújo | Rotas, views e a ação `adicionar_pontos` (pontos e nível) |
 
 Fluxo: cada pessoa trabalha numa branch própria e abre um Pull Request para a `main`; o líder revisa e faz o merge.
 

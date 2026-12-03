@@ -18,6 +18,16 @@ class ClienteAPITest(APITestCase):
         self.assertEqual(r.status_code, 400)
         self.assertIn('email', r.data)
 
+    def test_email_unico_ignora_maiusculas(self):
+        r = self.client.post('/api/clientes/', {'nome': 'Ana 2', 'email': 'ANA@Email.com'}, format='json')
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(str(r.data['email'][0]), 'Já existe um cliente com este e-mail.')
+
+    def test_editar_cliente_mantendo_o_mesmo_email(self):
+        r = self.client.patch(f'/api/clientes/{self.cliente.id}/', {'nome': 'Ana Maria', 'email': 'ana@email.com'}, format='json')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data['nome'], 'Ana Maria')
+
     def test_pontos_nao_negativos(self):
         r = self.client.post('/api/clientes/', {'nome': 'Caio', 'email': 'caio@email.com', 'pontos': -5}, format='json')
         self.assertEqual(r.status_code, 400)

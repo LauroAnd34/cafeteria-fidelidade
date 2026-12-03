@@ -29,5 +29,6 @@ class ClienteSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('Os pontos não podem ser negativos.')
         return value
 
+
 class AdicionarPontosSerializer(serializers.Serializer):
     valor_compra = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=Decimal('0.01'))
