@@ -53,6 +53,55 @@ Content-Type: application/json
 
 Resposta: o cliente atualizado, com o campo extra `pontos_ganhos`. Se `valor_compra` faltar, for zero, negativo ou não for número, a resposta é 400.
 
+## Exemplos de uso
+
+Com o servidor rodando (`python manage.py runserver`). Dá para testar pelo navegador (página do DRF), pelo Postman/Insomnia ou com `curl`:
+
+**1. Cadastrar um cliente** (começa com 0 pontos e nível bronze)
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/clientes/ -H "Content-Type: application/json" \
+  -d '{"nome": "Ana Souza", "email": "ana@email.com", "telefone": "98999990000"}'
+```
+```json
+{"id": 1, "nome": "Ana Souza", "email": "ana@email.com", "telefone": "98999990000", "pontos": 0, "nivel": "bronze", "data_cadastro": "2026-12-03T08:49:57-03:00"}
+```
+
+**2. Listar todos** e **filtrar por nível**
+
+```bash
+curl http://127.0.0.1:8000/api/clientes/
+curl "http://127.0.0.1:8000/api/clientes/?nivel=prata"
+```
+
+**3. Registrar uma compra de R$ 57,90** (ganha 5 pontos)
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/clientes/1/adicionar_pontos/ -H "Content-Type: application/json" \
+  -d '{"valor_compra": 57.90}'
+```
+```json
+{"id": 1, "nome": "Ana Souza", "pontos": 5, "nivel": "bronze", "pontos_ganhos": 5, "...": "..."}
+```
+
+Com R$ 1.000,00 em compras o cliente chega a 100 pontos e vira **prata**; com R$ 3.000,00 chega a 300 e vira **ouro**.
+
+**4. Editar** (só o telefone) e **apagar**
+
+```bash
+curl -X PATCH http://127.0.0.1:8000/api/clientes/1/ -H "Content-Type: application/json" -d '{"telefone": "98988887777"}'
+curl -X DELETE http://127.0.0.1:8000/api/clientes/1/        # resposta 204 (sem conteúdo)
+```
+
+**5. Erros tratados**
+
+| Situação | Código | Resposta |
+|---|---|---|
+| E-mail já cadastrado (mesmo com maiúsculas, ex.: `ANA@email.com`) | 400 | `{"email": ["Já existe um cliente com este e-mail."]}` |
+| Pontos negativos (`"pontos": -5`) | 400 | `{"pontos": ["Os pontos não podem ser negativos."]}` |
+| Compra com valor zero ou negativo | 400 | `{"valor_compra": ["O valor da compra precisa ser maior que zero."]}` |
+| Cliente que não existe (`/api/clientes/99/`) | 404 | não encontrado |
+
 ## Estrutura
 
 ```
