@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from rest_framework.test import APITestCase
 
 from .models import Cliente
@@ -27,6 +28,15 @@ class ClienteAPITest(APITestCase):
         r = self.client.patch(f'/api/clientes/{self.cliente.id}/', {'nome': 'Ana Maria', 'email': 'ana@email.com'}, format='json')
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.data['nome'], 'Ana Maria')
+
+    def test_email_unico_tambem_no_admin(self):
+        with self.assertRaises(ValidationError):
+            Cliente(nome='Ana 3', email='Ana@EMAIL.com').full_clean()
+
+    def test_cliente_inexistente_404_em_portugues(self):
+        r = self.client.get('/api/clientes/999/')
+        self.assertEqual(r.status_code, 404)
+        self.assertEqual(r.data['detail'], 'Cliente não encontrado.')
 
     def test_pontos_nao_negativos(self):
         r = self.client.post('/api/clientes/', {'nome': 'Caio', 'email': 'caio@email.com', 'pontos': -5}, format='json')

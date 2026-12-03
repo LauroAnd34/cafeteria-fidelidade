@@ -17,12 +17,20 @@ Abra <http://127.0.0.1:8000/api/clientes/> (o DRF mostra uma página para testar
 
 Testes: `python manage.py test`
 
+Sem configurar nada, o projeto roda em modo de desenvolvimento. Para colocar no ar, defina as variáveis de ambiente:
+
+| Variável | Exemplo | Para quê |
+|---|---|---|
+| `DJANGO_DEBUG` | `0` | desliga o modo de desenvolvimento e liga as proteções de HTTPS |
+| `DJANGO_SECRET_KEY` | uma chave aleatória longa | chave secreta (a padrão é só para desenvolvimento) |
+| `DJANGO_ALLOWED_HOSTS` | `meusite.com` | endereços que podem acessar a API |
+
 ## Recurso principal: `clientes`
 
 | Campo | Tipo | Regra |
 |---|---|---|
 | `nome` | texto | obrigatório |
-| `email` | e-mail | **único** |
+| `email` | e-mail | **único** (sem diferenciar maiúsculas, na API e no /admin) |
 | `telefone` | texto | opcional |
 | `pontos` | inteiro | **não pode ser negativo** (começa em 0) |
 | `nivel` | bronze / prata / ouro | calculado sozinho pelos pontos (só leitura) |
@@ -100,7 +108,7 @@ curl -X DELETE http://127.0.0.1:8000/api/clientes/1/        # resposta 204 (sem 
 | E-mail já cadastrado (mesmo com maiúsculas, ex.: `ANA@email.com`) | 400 | `{"email": ["Já existe um cliente com este e-mail."]}` |
 | Pontos negativos (`"pontos": -5`) | 400 | `{"pontos": ["Os pontos não podem ser negativos."]}` |
 | Compra com valor zero ou negativo | 400 | `{"valor_compra": ["O valor da compra precisa ser maior que zero."]}` |
-| Cliente que não existe (`/api/clientes/99/`) | 404 | não encontrado |
+| Cliente que não existe (`/api/clientes/99/`) | 404 | `{"detail": "Cliente não encontrado."}` |
 
 ## Estrutura
 

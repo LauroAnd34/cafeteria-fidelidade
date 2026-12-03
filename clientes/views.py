@@ -1,4 +1,6 @@
+from django.http import Http404
 from rest_framework import status, viewsets
+from rest_framework.exceptions import NotFound
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -13,6 +15,12 @@ class ClienteViewSet(viewsets.ModelViewSet):
     queryset = Cliente.objects.all()
     serializer_class = ClienteSerializer
     filterset_class = ClienteFilter
+
+    def get_object(self):
+        try:
+            return super().get_object()
+        except Http404:
+            raise NotFound("Cliente não encontrado.")
 
     @action(detail=True, methods=["post"], url_path="adicionar_pontos")
     def adicionar_pontos(self, request, pk=None):

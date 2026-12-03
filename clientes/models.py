@@ -1,5 +1,6 @@
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models.functions import Lower
 
 
 class Cliente(models.Model):
@@ -26,6 +27,14 @@ class Cliente(models.Model):
 
     class Meta:
         ordering = ["nome"]
+        constraints = [
+            # e-mail único mesmo mudando maiúsculas (vale para a API e para o /admin)
+            models.UniqueConstraint(
+                Lower("email"),
+                name="email_unico_sem_maiusculas",
+                violation_error_message="Já existe um cliente com este e-mail.",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.nome} ({self.nivel})"
