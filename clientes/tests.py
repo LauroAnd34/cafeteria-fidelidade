@@ -67,3 +67,73 @@ class ClienteAPITest(APITestCase):
         for valor in ('0', '-10', 'abc'):
             r = self.client.post(url, {'valor_compra': valor}, format='json')
             self.assertEqual(r.status_code, 400)
+
+    def test_listar_clientes(self):
+        Cliente.objects.create(nome='Bruno', email='bruno@email.com')
+        r = self.client.get('/api/clientes/')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual([c['nome'] for c in r.data], ['Ana', 'Bruno'])
+
+    def test_atualizar_telefone_e_normalizar_email(self):
+        r = self.client.patch(
+            f'/api/clientes/{self.cliente.id}/',
+            {'telefone': '98988887777', 'email': '  ANA.SILVA@Email.COM  '},
+            format='json',
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data['telefone'], '98988887777')
+        self.assertEqual(r.data['email'], 'ana.silva@email.com')
+
+    def test_remover_cliente_retorna_204(self):
+        r = self.client.delete(f'/api/clientes/{self.cliente.id}/')
+        self.assertEqual(r.status_code, 204)
+        self.assertEqual(self.client.get(f'/api/clientes/{self.cliente.id}/').status_code, 404)
+
+    def test_compra_abaixo_de_dez_reais_nao_soma_pontos(self):
+        r = self.client.post(
+            f'/api/clientes/{self.cliente.id}/adicionar_pontos/',
+            {'valor_compra': '9.90'},
+            format='json',
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data['pontos_ganhos'], 0)
+        self.assertEqual(r.data['pontos'], 0)
+
+    def test_filtro_nivel_invalido_retorna_400(self):
+        r = self.client.get('/api/clientes/?nivel=diamante')
+        self.assertEqual(r.status_code, 400)
+
+    def test_editar_email_para_outro_ja_existente_retorna_400(self):
+        outro = Cliente.objects.create(nome='Davi', email='davi@email.com')
+        r = self.client.patch(f'/api/clientes/{outro.id}/', {'email': 'ANA@email.com'}, format='json')
+        self.assertEqual(r.status_code, 400)
+        self.assertIn('email', r.data)
+
+    def test_nao_permite_forcar_nivel_no_cadastro(self):
+        r = self.client.post(
+            '/api/clientes/',
+            {'nome': 'Eva', 'email': 'eva@email.com', 'nivel': 'ouro'},
+            format='json',
+        )
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.data['nivel'], 'bronze')
+
+    def test_busca_por_nome_ou_email(self):
+        Cliente.objects.create(nome='Davi', email='davi@cafeteria.com')
+        por_nome = self.client.get('/api/clientes/?search=davi')
+        por_email = self.client.get('/api/clientes/?search=ana@email.com')
+        self.assertEqual(por_nome.status_code, 200)
+        self.assertEqual([c['nome'] for c in por_nome.data], ['Davi'])
+        self.assertEqual([c['nome'] for c in por_email.data], ['Ana'])
+
+    def test_ordenacao_por_pontos_decrescente(self):
+        Cliente.objects.create(nome='Bruno', email='bruno@email.com', pontos=120)
+        Cliente.objects.create(nome='Clara', email='clara@email.com', pontos=350)
+        r = self.client.get('/api/clientes/?ordering=-pontos')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual([c['nome'] for c in r.data], ['Clara', 'Bruno', 'Ana'])
+
+    def test_adicionar_pontos_cliente_inexistente_404(self):
+        r = self.client.post('/api/clientes/999/adicionar_pontos/', {'valor_compra': '20.00'}, format='json')
+        self.assertEqual(r.status_code, 404)
+        self.assertEqual(r.data['detail'], 'Cliente não encontrado.')
