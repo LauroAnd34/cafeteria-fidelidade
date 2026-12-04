@@ -44,6 +44,8 @@ Nível: **bronze** até 99 pontos, **prata** a partir de 100 e **ouro** a partir
 |---|---|---|
 | GET | `/api/clientes/` | lista os clientes |
 | GET | `/api/clientes/?nivel=prata` | filtra por nível (`bronze`, `prata`, `ouro`) |
+| GET | `/api/clientes/?search=ana` | busca por parte do nome ou do e-mail |
+| GET | `/api/clientes/?ordering=-pontos` | ordena por `nome`, `pontos` ou `data_cadastro` (com `-` fica decrescente) |
 | POST | `/api/clientes/` | cadastra um cliente |
 | GET / PUT / PATCH / DELETE | `/api/clientes/{id}/` | ver, editar e apagar um cliente |
 | POST | `/api/clientes/{id}/adicionar_pontos/` | soma pontos de uma compra |
@@ -75,11 +77,13 @@ curl -X POST http://127.0.0.1:8000/api/clientes/ -H "Content-Type: application/j
 {"id": 1, "nome": "Ana Souza", "email": "ana@email.com", "telefone": "98999990000", "pontos": 0, "nivel": "bronze", "data_cadastro": "2026-12-03T08:49:57-03:00"}
 ```
 
-**2. Listar todos** e **filtrar por nível**
+**2. Listar todos**, **filtrar por nível**, **buscar** e **ordenar**
 
 ```bash
 curl http://127.0.0.1:8000/api/clientes/
 curl "http://127.0.0.1:8000/api/clientes/?nivel=prata"
+curl "http://127.0.0.1:8000/api/clientes/?search=ana"
+curl "http://127.0.0.1:8000/api/clientes/?ordering=-pontos"   # quem tem mais pontos primeiro
 ```
 
 **3. Registrar uma compra de R$ 57,90** (ganha 5 pontos)
@@ -129,7 +133,7 @@ clientes/
 | Integrante | Parte |
 |---|---|
 | Lauro Andrade Silva (líder) | Repositório, revisão e merge dos PRs, rotas, views e a ação `adicionar_pontos`, testes automáticos |
-| Izaque de Brito Silva | Apresentação de sexta (roteiro e demonstração) + exemplos de uso no README |
+| Izaque de Brito Silva | Apresentação de sexta, busca (`?search=`), ordenação (`?ordering=`) e testes extras |
 | Allan Lima Alves | Modelo `Cliente` + admin + migrations |
 | Felipe Robledo Carvalho Torres | Serializer, validações (e-mail único, pontos ≥ 0) e filtro `?nivel=` |
 
