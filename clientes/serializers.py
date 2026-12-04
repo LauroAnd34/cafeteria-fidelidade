@@ -17,6 +17,7 @@ class ClienteSerializer(serializers.ModelSerializer):
         }
 
     def validate_email(self, value):
+        value = value.strip().lower()
         clientes = Cliente.objects.filter(email__iexact=value)  # ignora maiúsculas
         if self.instance:  # é uma atualização: não comparar o cliente com ele mesmo
             clientes = clientes.exclude(pk=self.instance.pk)
