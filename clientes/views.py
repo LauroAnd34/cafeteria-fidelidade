@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.http import Http404
-from rest_framework import status, viewsets
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters, status, viewsets
 from rest_framework.exceptions import NotFound
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -11,11 +12,15 @@ from .serializers import AdicionarPontosSerializer, ClienteSerializer
 
 
 class ClienteViewSet(viewsets.ModelViewSet):
-    """CRUD de clientes. Filtro por nível: /api/clientes/?nivel=prata"""
+    """CRUD de clientes. Filtros: ?nivel=prata, ?search=ana, ?ordering=-pontos"""
 
     queryset = Cliente.objects.all()
     serializer_class = ClienteSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_class = ClienteFilter
+    search_fields = ["nome", "email"]
+    ordering_fields = ["nome", "pontos", "data_cadastro"]
+    ordering = ["nome"]
 
     def get_object(self):
         try:
