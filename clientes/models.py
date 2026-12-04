@@ -15,7 +15,7 @@ class Cliente(models.Model):
 
     nome = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
-    telefone = models.CharField(max_length=20, blank=True)
+    telefone = models.CharField(help_text="somente numeros, com DDD.", max_length=20, blank=True)
     pontos = models.PositiveIntegerField(default=0, validators=[MinValueValidator(0)])
     nivel = models.CharField(
         max_length=10,
@@ -27,6 +27,8 @@ class Cliente(models.Model):
 
     class Meta:
         ordering = ["nome"]
+        verbose_name = "Cliente"
+        verbose_name_plural = "Clientes"
         constraints = [
             # e-mail único mesmo mudando maiúsculas (vale para a API e para o /admin)
             models.UniqueConstraint(

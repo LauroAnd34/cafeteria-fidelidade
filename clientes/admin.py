@@ -7,5 +7,7 @@ from .models import Cliente
 class ClienteAdmin(admin.ModelAdmin):
     list_display = ("nome", "email", "telefone", "pontos", "nivel", "data_cadastro")
     list_filter = ("nivel",)
-    search_fields = ("nome", "email")
+    search_fields = ("nome", "email", "telefone")
     readonly_fields = ("nivel", "data_cadastro")
+    date_hierarchy = "data_cadastro"
+    list_per_page = 20
