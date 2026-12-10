@@ -114,6 +114,72 @@ curl -X DELETE http://127.0.0.1:8000/api/clientes/1/        # resposta 204 (sem 
 | Compra com valor zero ou negativo | 400 | `{"valor_compra": ["O valor da compra precisa ser maior que zero."]}` |
 | Cliente que não existe (`/api/clientes/99/`) | 404 | `{"detail": "Cliente não encontrado."}` |
 
+## Entrega 2 — infraestrutura e próximos recursos
+
+Esta entrega está sendo preparada para trabalhar com MySQL 8.0 em Docker. A configuração de infraestrutura já está disponível na branch `main`:
+
+- `docker-compose.yml`: inicia o MySQL 8.0, cria o banco e o usuário da aplicação, mantém um volume persistente e verifica a saúde do serviço.
+- `.env.example`: modelo das variáveis necessárias, sem credenciais reais.
+- `config/settings.py`: lê o `.env` com `python-dotenv` e conecta o Django ao MySQL usando `utf8mb4`.
+- `requirements.txt`: inclui `mysqlclient` e `python-dotenv`.
+
+### Como iniciar o banco da Entrega 2
+
+Na raiz do projeto, copie `.env.example` para `.env`, ajuste as senhas se necessário e execute:
+
+```bash
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+docker compose up -d
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Para conferir o estado do banco:
+
+```bash
+docker compose ps
+docker compose logs db
+```
+
+O `.env` contém credenciais locais e não deve ser enviado ao GitHub. O arquivo correto para compartilhar com a equipe é o `.env.example`.
+
+### Escopo funcional da Entrega 2
+
+| Recurso | Objetivo |
+|---|---|
+| `Produto` | Cadastrar produtos da cafeteria, com nome, preço e disponibilidade. |
+| `Compra` | Registrar uma compra vinculada a um cliente e calcular os pontos correspondentes. |
+| `ItemCompra` | Relacionar produtos e compras, registrando quantidade e preço praticado. |
+| `Resgate` | Registrar o uso de pontos sem permitir saldo negativo. |
+
+As rotas e os exemplos de JSON da Entrega 2 devem ser documentados quando a implementação da API for integrada à `main`. Até essa integração, a API de `clientes` continua sendo a referência funcional da Entrega 1.
+
+### Divisão de implementação
+
+| Responsável | Entregas |
+|---|---|
+| Lauro Andrade — líder/infra | Docker, MySQL, variáveis de ambiente, configuração do Django, revisão dos PRs e integração final. |
+| Pessoa 2 — banco/admin | Models, migrations, Django Admin e diagrama ER. |
+| Pessoa 3 — API/regras | Serializers, ViewSets, rotas, filtros, cálculo de pontos e resposta `409` para registros em uso. |
+| Pessoa 4 — testes/docs | Testes das novas rotas e regras, atualização do README e exemplos de requisições. |
+
+### Fluxo de integração
+
+Cada integrante deve trabalhar em uma branch própria e abrir um Pull Request para `main`. Antes do merge, execute:
+
+```bash
+python manage.py check
+python manage.py test
+python manage.py makemigrations --check
+```
+
+Depois que os novos models forem integrados, rode `python manage.py migrate` novamente e atualize o diagrama ER e os exemplos da API neste README.
+
 ## Estrutura
 
 ```
