@@ -7,7 +7,12 @@ API em Django REST Framework onde a cafeteria cadastra clientes e dá pontos de 
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate   |   Linux/Mac: source .venv/bin/activate
+# Windows (PowerShell)
+Copy-Item .env.example .env
+# Linux/macOS
+cp .env.example .env
 pip install -r requirements.txt
+docker compose up -d
 python manage.py migrate
 python manage.py createsuperuser   # opcional, para usar o /admin
 python manage.py runserver
@@ -15,7 +20,7 @@ python manage.py runserver
 
 Abra <http://127.0.0.1:8000/api/clientes/> (o DRF mostra uma página para testar no navegador).
 
-Testes: `python manage.py test`
+Testes: `python manage.py check && python manage.py test`
 
 Sem configurar nada, o projeto roda em modo de desenvolvimento. Para colocar no ar, defina as variáveis de ambiente:
 
@@ -208,3 +213,28 @@ Fluxo: cada pessoa trabalha numa branch própria e abre um Pull Request para a `
 ## Prévia da Entrega 2
 
 Novos apps/recursos previstos: `Compra`, `Produto` e `Resgate`. A ideia é que uma `Compra` chame a mesma regra de `adicionar_pontos` e que o `Resgate` desconte pontos (sem deixar ficar negativo).
+
+## Testes e documentação da Entrega 2
+
+Antes de integrar os PRs das novas entidades, a suíte existente cobre o cadastro de clientes, validações de e-mail e pontos, filtros, busca, ordenação, cálculo de pontos, atualização e exclusão.
+
+Depois que os models e ViewSets forem publicados, a Parte 4 deve acrescentar testes para:
+
+- `GET`, `POST`, `PATCH` e `DELETE` de `/api/produtos/`;
+- `GET`, `POST`, `PATCH` e `DELETE` de `/api/compras/`;
+- `GET`, `POST`, `PATCH` e `DELETE` de `/api/resgates/`;
+- filtros por cliente, por exemplo `?cliente=1`;
+- cálculo e atualização dos pontos do cliente ao registrar uma compra;
+- rejeição de resgate quando o saldo de pontos for insuficiente;
+- resposta HTTP `409` ao tentar apagar um registro que ainda esteja sendo usado por outro registro;
+- validações de campos obrigatórios, valores negativos, quantidades inválidas e IDs inexistentes.
+
+Com a implementação integrada, os testes devem ser executados com:
+
+```bash
+python manage.py check
+python manage.py makemigrations --check
+python manage.py test
+```
+
+Os exemplos de JSON, as rotas finais e as imagens do DBeaver devem ser atualizados neste README somente após a conferência do contrato real da API e das tabelas criadas pelas migrations.

@@ -62,6 +62,24 @@ class ClienteAPITest(APITestCase):
         r = self.client.post(url, {'valor_compra': '2000.00'}, format='json')
         self.assertEqual((r.data['pontos'], r.data['nivel']), (300, 'ouro'))
 
+    def test_nivel_e_recalculado_ao_salvar_cliente(self):
+        self.cliente.pontos = 300
+        self.cliente.save()
+        self.cliente.refresh_from_db()
+        self.assertEqual(self.cliente.nivel, 'ouro')
+
+    def test_cadastro_sem_email_retorna_400(self):
+        r = self.client.post('/api/clientes/', {'nome': 'Sem e-mail'}, format='json')
+        self.assertEqual(r.status_code, 400)
+        self.assertIn('email', r.data)
+
+    def test_ordenacao_por_nome_crescente(self):
+        Cliente.objects.create(nome='Zeca', email='zeca@email.com')
+        Cliente.objects.create(nome='Bruna', email='bruna@email.com')
+        r = self.client.get('/api/clientes/?ordering=nome')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual([c['nome'] for c in r.data], ['Ana', 'Bruna', 'Zeca'])
+
     def test_valor_compra_invalido(self):
         url = f'/api/clientes/{self.cliente.id}/adicionar_pontos/'
         for valor in ('0', '-10', 'abc'):
