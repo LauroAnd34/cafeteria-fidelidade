@@ -53,3 +53,22 @@ class Cliente(models.Model):
         # o nível sempre acompanha os pontos
         self.nivel = self.calcular_nivel(self.pontos)
         super().save(*args, **kwargs)
+
+
+ # --- saldo de pontos (usado por compras e resgates) -------------------
+    # Chame dentro de transaction.atomic com o cliente bloqueado
+    # (select_for_update) para duas requisições não alterarem o saldo juntas.
+
+    def creditar_pontos(self, pontos):
+        self.pontos += pontos
+        self.save()
+
+    def debitar_pontos(self, pontos):
+        if pontos > self.pontos:
+            raise ValueError("Saldo de pontos insuficiente.")
+        self.pontos -= pontos
+        self.save()
+
+    def estornar_pontos(self, pontos):
+        """Desfaz pontos ganhos; o saldo nunca fica negativo."""
+        self.debitar_pontos(min(pontos, self.pontos))
