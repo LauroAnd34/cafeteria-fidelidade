@@ -119,7 +119,7 @@ curl -X DELETE http://127.0.0.1:8000/api/clientes/1/        # resposta 204 (sem 
 | Compra com valor zero ou negativo | 400 | `{"valor_compra": ["O valor da compra precisa ser maior que zero."]}` |
 | Cliente que não existe (`/api/clientes/99/`) | 404 | `{"detail": "Cliente não encontrado."}` |
 
-## Entrega 2 — infraestrutura e próximos recursos
+## Entrega 2 — infraestrutura, API e banco
 
 Esta entrega está sendo preparada para trabalhar com MySQL 8.0 em Docker. A configuração de infraestrutura já está disponível na branch `main`:
 
@@ -162,7 +162,7 @@ O `.env` contém credenciais locais e não deve ser enviado ao GitHub. O arquivo
 | `ItemCompra` | Relacionar produtos e compras, registrando quantidade e preço praticado. |
 | `Resgate` | Registrar o uso de pontos sem permitir saldo negativo. |
 
-As rotas e os exemplos de JSON da Entrega 2 devem ser documentados quando a implementação da API for integrada à `main`. Até essa integração, a API de `clientes` continua sendo a referência funcional da Entrega 1.
+As novas rotas, regras e exemplos estão integrados à `main`. A API de `clientes` continua disponível junto com os recursos novos.
 
 ### Divisão de implementação
 
@@ -183,7 +183,7 @@ python manage.py test
 python manage.py makemigrations --check
 ```
 
-Depois que os novos models forem integrados, rode `python manage.py migrate` novamente e atualize o diagrama ER e os exemplos da API neste README.
+Depois de clonar, rode `python manage.py migrate` para criar todas as tabelas no MySQL. O diagrama ER está em [`docs/diagrama_er.md`](docs/diagrama_er.md).
 
 ## Estrutura
 
@@ -203,16 +203,27 @@ clientes/
 
 | Integrante | Parte |
 |---|---|
-| Lauro Andrade Silva (líder) | Repositório, revisão e merge dos PRs, rotas, views e a ação `adicionar_pontos`, testes automáticos |
+| Lauro Andrade Silva (líder) | Infraestrutura Docker/MySQL, integração, revisão e documentação final |
 | Izaque de Brito Silva | Apresentação de sexta, busca (`?search=`), ordenação (`?ordering=`) e testes extras |
 | Allan Lima Alves | Modelo `Cliente` + admin + migrations |
 | Felipe Robledo Carvalho Torres | Serializer, validações (e-mail único, pontos ≥ 0) e filtro `?nivel=` |
 
 Fluxo: cada pessoa trabalha numa branch própria e abre um Pull Request para a `main`; o líder revisa e faz o merge.
 
-## Prévia da Entrega 2
+## Evidências e validação
 
-Novos apps/recursos previstos: `Compra`, `Produto` e `Resgate`. A ideia é que uma `Compra` chame a mesma regra de `adicionar_pontos` e que o `Resgate` desconte pontos (sem deixar ficar negativo).
+O banco foi executado com MySQL 8.0 em Docker usando o usuário da aplicação (`desafio_user`). As tabelas da Entrega 2 são criadas pelas migrations dos apps `produtos`, `compras` e `resgates`; o diagrama entidade-relacionamento está em [`docs/diagrama_er.md`](docs/diagrama_er.md).
+
+Validações executadas no ambiente local:
+
+```text
+docker compose config       OK
+container mysql-desafio     healthy
+python manage.py check      OK
+python manage.py migrate    OK
+python manage.py test       63 testes aprovados
+python manage.py makemigrations --check  OK
+```
 
 ## Entrega 2 — API, testes e documentação
 
