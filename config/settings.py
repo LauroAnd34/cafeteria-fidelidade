@@ -56,6 +56,9 @@ INSTALLED_APPS = [
     "django_filters",
     # apps do projeto
     "clientes",
+    "produtos",
+    "compras",
+    "resgates",
 ]
 
 MIDDLEWARE = [
