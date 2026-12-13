@@ -214,27 +214,78 @@ Fluxo: cada pessoa trabalha numa branch própria e abre um Pull Request para a `
 
 Novos apps/recursos previstos: `Compra`, `Produto` e `Resgate`. A ideia é que uma `Compra` chame a mesma regra de `adicionar_pontos` e que o `Resgate` desconte pontos (sem deixar ficar negativo).
 
-## Testes e documentação da Entrega 2
+## Entrega 2 — API, testes e documentação
 
-Antes de integrar os PRs das novas entidades, a suíte existente cobre o cadastro de clientes, validações de e-mail e pontos, filtros, busca, ordenação, cálculo de pontos, atualização e exclusão.
+A Entrega 2 inclui os models, migrations, Admin, API REST, regras de pontos, filtros e testes das novas entidades. O diagrama entidade-relacionamento está em [`docs/diagrama_er.md`](docs/diagrama_er.md).
 
-Depois que os models e ViewSets forem publicados, a Parte 4 deve acrescentar testes para:
+### Endpoints da Entrega 2
 
-- `GET`, `POST`, `PATCH` e `DELETE` de `/api/produtos/`;
-- `GET`, `POST`, `PATCH` e `DELETE` de `/api/compras/`;
-- `GET`, `POST`, `PATCH` e `DELETE` de `/api/resgates/`;
-- filtros por cliente, por exemplo `?cliente=1`;
-- cálculo e atualização dos pontos do cliente ao registrar uma compra;
-- rejeição de resgate quando o saldo de pontos for insuficiente;
-- resposta HTTP `409` ao tentar apagar um registro que ainda esteja sendo usado por outro registro;
-- validações de campos obrigatórios, valores negativos, quantidades inválidas e IDs inexistentes.
+| Método | Rota | Descrição |
+|---|---|---|
+| GET/POST | `/api/produtos/` | Lista ou cadastra produtos. |
+| GET/PATCH/PUT/DELETE | `/api/produtos/{id}/` | Consulta, altera ou remove um produto. |
+| GET/POST | `/api/compras/` | Lista ou registra compras com seus itens. |
+| GET/PATCH/PUT/DELETE | `/api/compras/{id}/` | Consulta, altera observação ou remove uma compra. |
+| GET/POST | `/api/resgates/` | Lista ou registra resgates de pontos. |
+| GET/PATCH/PUT/DELETE | `/api/resgates/{id}/` | Consulta, altera a descrição ou remove um resgate. |
 
-Com a implementação integrada, os testes devem ser executados com:
+Filtros disponíveis:
+
+```text
+/api/produtos/?disponivel=true&preco_min=5&preco_max=20&search=cafe&ordering=-preco
+/api/compras/?cliente=1
+/api/compras/?produto=3
+/api/resgates/?cliente=1
+/api/resgates/?produto=3
+```
+
+### Exemplos de JSON
+
+Cadastrar um produto:
+
+```json
+{
+  "nome": "Café expresso",
+  "descricao": "Café curto",
+  "preco": "8.00",
+  "disponivel": true
+}
+```
+
+Registrar uma compra. O servidor calcula `valor_total`, `pontos_gerados` e atualiza os pontos do cliente:
+
+```json
+{
+  "cliente": 1,
+  "itens": [
+    {"produto": 1, "quantidade": 2},
+    {"produto": 2, "quantidade": 1, "preco_unitario": "12.50"}
+  ],
+  "observacao": "pedido para viagem"
+}
+```
+
+Registrar um resgate:
+
+```json
+{
+  "cliente": 1,
+  "produto": 1,
+  "pontos_utilizados": 10,
+  "descricao": "Café grátis"
+}
+```
+
+Uma compra soma pontos conforme o valor total. Um resgate desconta pontos e retorna `400` quando o saldo é insuficiente. Exclusões de clientes ou produtos que possuam registros protegidos retornam `409`.
+
+### Testes
+
+A suíte cobre cadastro, filtros, ordenação, validações, compras, cálculo e estorno de pontos, resgates, saldo insuficiente, exclusões protegidas e respostas `404`/`409`.
+
+Execute:
 
 ```bash
 python manage.py check
 python manage.py makemigrations --check
 python manage.py test
 ```
-
-Os exemplos de JSON, as rotas finais e as imagens do DBeaver devem ser atualizados neste README somente após a conferência do contrato real da API e das tabelas criadas pelas migrations.
