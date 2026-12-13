@@ -1,8 +1,8 @@
 from django.db import transaction
-from django.http import Http404
+
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, status, viewsets
-from rest_framework.exceptions import NotFound
+
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -10,9 +10,15 @@ from .filters import ClienteFilter
 from .models import Cliente
 from .serializers import AdicionarPontosSerializer, ClienteSerializer
 
+from config.mixins import RespostasPtMixin
 
-class ClienteViewSet(viewsets.ModelViewSet):
+class ClienteViewSet(RespostasPtMixin, viewsets.ModelViewSet):
     """CRUD de clientes. Filtros: ?nivel=prata, ?search=ana, ?ordering=-pontos"""
+
+    mensagem_nao_encontrado = "Cliente não encontrado."
+    mensagem_conflito = (
+        "Não é possível apagar este cliente: ele possui compras ou resgates registrados."
+    )
 
     queryset = Cliente.objects.all()
     serializer_class = ClienteSerializer
@@ -22,11 +28,6 @@ class ClienteViewSet(viewsets.ModelViewSet):
     ordering_fields = ["nome", "pontos", "data_cadastro"]
     ordering = ["nome"]
 
-    def get_object(self):
-        try:
-            return super().get_object()
-        except Http404:
-            raise NotFound("Cliente não encontrado.")
 
     @action(detail=True, methods=["post"], url_path="adicionar_pontos")
     def adicionar_pontos(self, request, pk=None):
@@ -38,8 +39,7 @@ class ClienteViewSet(viewsets.ModelViewSet):
             cliente = Cliente.objects.select_for_update().get(pk=cliente.pk)
             entrada.is_valid(raise_exception=True)
             ganhos = int(entrada.validated_data["valor_compra"] // 10)
-            cliente.pontos += ganhos
-            cliente.save()
+            cliente.creditar_pontos(ganhos)
         dados = ClienteSerializer(cliente).data
         dados["pontos_ganhos"] = ganhos
         return Response(dados, status=status.HTTP_200_OK)
