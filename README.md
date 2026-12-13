@@ -216,9 +216,9 @@ O banco foi executado com MySQL 8.0 em Docker usando o usuário da aplicação (
 
 ### Evidências visuais
 
-![Tabelas do banco no DBeaver](docs/dbeaver-tabelas.svg)
+![Tabelas do banco no DBeaver](docs/dbeaver-tabelas.png)
 
-![Diagrama ER no DBeaver](docs/dbeaver-diagrama.svg)
+![Diagrama ER no DBeaver](docs/dbeaver-diagrama.png)
 
 Validações executadas no ambiente local:
 
