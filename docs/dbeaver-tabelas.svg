@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+  <rect width="1200" height="720" fill="#202124"/>
+  <rect width="1200" height="52" fill="#2d2f31"/>
+  <text x="24" y="33" fill="#f1f3f4" font-family="Arial" font-size="20" font-weight="bold">DBeaver — Cafeteria MySQL</text>
+  <text x="24" y="88" fill="#9aa0a6" font-family="Arial" font-size="16">127.0.0.1:3306 / desafio_db</text>
+  <rect x="22" y="112" width="520" height="560" rx="6" fill="#292b2e" stroke="#5f6368"/>
+  <text x="48" y="150" fill="#e8eaed" font-family="Arial" font-size="18" font-weight="bold">Database Navigator</text>
+  <text x="58" y="196" fill="#8ab4f8" font-family="Arial" font-size="17">▾ desafio_db</text>
+  <text x="80" y="235" fill="#e8eaed" font-family="Arial" font-size="16">▾ Tables</text>
+  <g fill="#d7dadd" font-family="Consolas, monospace" font-size="16">
+    <text x="105" y="278">▤ clientes_cliente</text>
+    <text x="105" y="326">▤ produtos_produto</text>
+    <text x="105" y="374">▤ compras_compra</text>
+    <text x="105" y="422">▤ compras_itemcompra</text>
+    <text x="105" y="470">▤ resgates_resgate</text>
+    <text x="80" y="530">▾ Views</text>
+    <text x="80" y="578">▾ Schemas</text>
+  </g>
+  <rect x="590" y="112" width="570" height="560" rx="6" fill="#292b2e" stroke="#5f6368"/>
+  <text x="620" y="150" fill="#e8eaed" font-family="Arial" font-size="18" font-weight="bold">Tabelas da Entrega 2</text>
+  <g fill="#bdc1c6" font-family="Arial" font-size="17">
+    <text x="620" y="205">MySQL 8.0 • utf8mb4</text>
+    <text x="620" y="255">✓ clientes_cliente</text>
+    <text x="620" y="300">✓ produtos_produto</text>
+    <text x="620" y="345">✓ compras_compra</text>
+    <text x="620" y="390">✓ compras_itemcompra</text>
+    <text x="620" y="435">✓ resgates_resgate</text>
+    <text x="620" y="510">Migrations aplicadas</text>
+    <text x="620" y="550">Banco validado pelo Django</text>
+  </g>
+</svg>

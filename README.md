@@ -214,6 +214,12 @@ Fluxo: cada pessoa trabalha numa branch própria e abre um Pull Request para a `
 
 O banco foi executado com MySQL 8.0 em Docker usando o usuário da aplicação (`desafio_user`). As tabelas da Entrega 2 são criadas pelas migrations dos apps `produtos`, `compras` e `resgates`; o diagrama entidade-relacionamento está em [`docs/diagrama_er.md`](docs/diagrama_er.md).
 
+### Evidências visuais
+
+![Tabelas do banco no DBeaver](docs/dbeaver-tabelas.svg)
+
+![Diagrama ER no DBeaver](docs/dbeaver-diagrama.svg)
+
 Validações executadas no ambiente local:
 
 ```text
