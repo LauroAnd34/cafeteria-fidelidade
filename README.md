@@ -45,15 +45,17 @@ Nível: **bronze** até 99 pontos, **prata** a partir de 100 e **ouro** a partir
 
 ## Rotas
 
-| Método | Rota | O que faz |
-|---|---|---|
-| GET | `/api/clientes/` | lista os clientes |
-| GET | `/api/clientes/?nivel=prata` | filtra por nível (`bronze`, `prata`, `ouro`) |
-| GET | `/api/clientes/?search=ana` | busca por parte do nome ou do e-mail |
-| GET | `/api/clientes/?ordering=-pontos` | ordena por `nome`, `pontos` ou `data_cadastro` (com `-` fica decrescente) |
-| POST | `/api/clientes/` | cadastra um cliente |
-| GET / PUT / PATCH / DELETE | `/api/clientes/{id}/` | ver, editar e apagar um cliente |
-| POST | `/api/clientes/{id}/adicionar_pontos/` | soma pontos de uma compra |
+| Método | Rota | O que faz | Status esperado |
+|---|---|---|---|
+| GET | `/api/clientes/` | lista os clientes | 200 |
+| GET | `/api/clientes/?nivel=prata` | filtra por nível (`bronze`, `prata`, `ouro`) | 200; 400 se o nível for inválido |
+| GET | `/api/clientes/?search=ana` | busca por parte do nome ou do e-mail | 200 |
+| GET | `/api/clientes/?ordering=-pontos` | ordena por `nome`, `pontos` ou `data_cadastro` (com `-` fica decrescente) | 200 |
+| POST | `/api/clientes/` | cadastra um cliente | 201; 400 se os dados forem inválidos |
+| GET | `/api/clientes/{id}/` | consulta um cliente | 200; 404 se não existir |
+| PUT / PATCH | `/api/clientes/{id}/` | substitui ou edita um cliente | 200; 400/404 |
+| DELETE | `/api/clientes/{id}/` | apaga um cliente | 204; 404 se não existir |
+| POST | `/api/clientes/{id}/adicionar_pontos/` | soma pontos de uma compra | 200; 400/404 |
 
 ### Ação extra: adicionar pontos
 
@@ -169,9 +171,9 @@ As novas rotas, regras e exemplos estão integrados à `main`. A API de `cliente
 | Responsável | Entregas |
 |---|---|
 | Lauro Andrade — líder/infra | Docker, MySQL, variáveis de ambiente, configuração do Django, revisão dos PRs e integração final. |
-| Pessoa 2 — banco/admin | Models, migrations, Django Admin e diagrama ER. |
-| Pessoa 3 — API/regras | Serializers, ViewSets, rotas, filtros, cálculo de pontos e resposta `409` para registros em uso. |
-| Pessoa 4 — testes/docs | Testes das novas rotas e regras, atualização do README e exemplos de requisições. |
+| Izaque de Brito Silva — banco/admin | Models, migrations, Django Admin e diagrama ER. |
+| Felipe Robledo Carvalho Torres — API/regras | Serializers, ViewSets, rotas, filtros, cálculo de pontos e resposta `409` para registros em uso. |
+| Allan Lima Alves — testes/docs | Testes das novas rotas e regras, atualização do README e exemplos de requisições. |
 
 ### Fluxo de integração
 
@@ -237,14 +239,23 @@ A Entrega 2 inclui os models, migrations, Admin, API REST, regras de pontos, fil
 
 ### Endpoints da Entrega 2
 
-| Método | Rota | Descrição |
-|---|---|---|
-| GET/POST | `/api/produtos/` | Lista ou cadastra produtos. |
-| GET/PATCH/PUT/DELETE | `/api/produtos/{id}/` | Consulta, altera ou remove um produto. |
-| GET/POST | `/api/compras/` | Lista ou registra compras com seus itens. |
-| GET/PATCH/PUT/DELETE | `/api/compras/{id}/` | Consulta, altera observação ou remove uma compra. |
-| GET/POST | `/api/resgates/` | Lista ou registra resgates de pontos. |
-| GET/PATCH/PUT/DELETE | `/api/resgates/{id}/` | Consulta, altera a descrição ou remove um resgate. |
+| Método | Rota | Descrição | Status esperado |
+|---|---|---|---|
+| GET | `/api/produtos/` | Lista produtos. | 200 |
+| POST | `/api/produtos/` | Cadastra produtos. | 201; 400 se os dados forem inválidos |
+| GET | `/api/produtos/{id}/` | Consulta um produto. | 200; 404 |
+| PATCH/PUT | `/api/produtos/{id}/` | Altera um produto. | 200; 400/404 |
+| DELETE | `/api/produtos/{id}/` | Remove um produto. | 204; 409 se estiver em uso |
+| GET | `/api/compras/` | Lista compras. | 200 |
+| POST | `/api/compras/` | Registra compras com seus itens. | 201; 400 se os dados forem inválidos |
+| GET | `/api/compras/{id}/` | Consulta uma compra. | 200; 404 |
+| PATCH/PUT | `/api/compras/{id}/` | Altera uma compra. | 200; 400/404 |
+| DELETE | `/api/compras/{id}/` | Remove uma compra. | 204; 404 |
+| GET | `/api/resgates/` | Lista resgates de pontos. | 200 |
+| POST | `/api/resgates/` | Registra um resgate. | 201; 400 se o saldo for insuficiente |
+| GET | `/api/resgates/{id}/` | Consulta um resgate. | 200; 404 |
+| PATCH/PUT | `/api/resgates/{id}/` | Altera um resgate. | 200; 400/404 |
+| DELETE | `/api/resgates/{id}/` | Remove um resgate. | 204; 404 |
 
 Filtros disponíveis:
 
