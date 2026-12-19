@@ -47,7 +47,7 @@ class ClienteAPITest(APITestCase):
         Cliente.objects.create(nome='Davi', email='davi@email.com', pontos=150)
         r = self.client.get('/api/clientes/?nivel=prata')
         self.assertEqual(r.status_code, 200)
-        self.assertEqual([c['nome'] for c in r.data], ['Davi'])
+        self.assertEqual([c['nome'] for c in r.data["results"]], ['Davi'])
 
     def test_adicionar_pontos_arredonda_para_baixo(self):
         r = self.client.post(f'/api/clientes/{self.cliente.id}/adicionar_pontos/', {'valor_compra': '57.90'}, format='json')
@@ -78,7 +78,7 @@ class ClienteAPITest(APITestCase):
         Cliente.objects.create(nome='Bruna', email='bruna@email.com')
         r = self.client.get('/api/clientes/?ordering=nome')
         self.assertEqual(r.status_code, 200)
-        self.assertEqual([c['nome'] for c in r.data], ['Ana', 'Bruna', 'Zeca'])
+        self.assertEqual([c['nome'] for c in r.data["results"]], ['Ana', 'Bruna', 'Zeca'])
 
     def test_valor_compra_invalido(self):
         url = f'/api/clientes/{self.cliente.id}/adicionar_pontos/'
@@ -90,7 +90,7 @@ class ClienteAPITest(APITestCase):
         Cliente.objects.create(nome='Bruno', email='bruno@email.com')
         r = self.client.get('/api/clientes/')
         self.assertEqual(r.status_code, 200)
-        self.assertEqual([c['nome'] for c in r.data], ['Ana', 'Bruno'])
+        self.assertEqual([c['nome'] for c in r.data["results"]], ['Ana', 'Bruno'])
 
     def test_atualizar_telefone_e_normalizar_email(self):
         r = self.client.patch(
@@ -141,15 +141,15 @@ class ClienteAPITest(APITestCase):
         por_nome = self.client.get('/api/clientes/?search=davi')
         por_email = self.client.get('/api/clientes/?search=ana@email.com')
         self.assertEqual(por_nome.status_code, 200)
-        self.assertEqual([c['nome'] for c in por_nome.data], ['Davi'])
-        self.assertEqual([c['nome'] for c in por_email.data], ['Ana'])
+        self.assertEqual([c['nome'] for c in por_nome.data["results"]], ['Davi'])
+        self.assertEqual([c['nome'] for c in por_email.data["results"]], ['Ana'])
 
     def test_ordenacao_por_pontos_decrescente(self):
         Cliente.objects.create(nome='Bruno', email='bruno@email.com', pontos=120)
         Cliente.objects.create(nome='Clara', email='clara@email.com', pontos=350)
         r = self.client.get('/api/clientes/?ordering=-pontos')
         self.assertEqual(r.status_code, 200)
-        self.assertEqual([c['nome'] for c in r.data], ['Clara', 'Bruno', 'Ana'])
+        self.assertEqual([c['nome'] for c in r.data["results"]], ['Clara', 'Bruno', 'Ana'])
 
     def test_adicionar_pontos_cliente_inexistente_404(self):
         r = self.client.post('/api/clientes/999/adicionar_pontos/', {'valor_compra': '20.00'}, format='json')

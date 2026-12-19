@@ -42,12 +42,12 @@ class ProdutoAPITest(APITestCase):
         Produto.objects.create(nome="Sazonal", preco=Decimal("10.00"), disponivel=False)
         r = self.client.get("/api/produtos/?disponivel=false")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual([p["nome"] for p in r.data], ["Sazonal"])
+        self.assertEqual([p["nome"] for p in r.data["results"]], ["Sazonal"])
 
     def test_filtro_por_faixa_de_preco(self):
         Produto.objects.create(nome="Bolo", preco=Decimal("12.50"))
         r = self.client.get("/api/produtos/?preco_min=10")
-        self.assertEqual([p["nome"] for p in r.data], ["Bolo"])
+        self.assertEqual([p["nome"] for p in r.data["results"]], ["Bolo"])
 
     def test_produto_inexistente_404(self):
         r = self.client.get("/api/produtos/999/")
