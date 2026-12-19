@@ -1,9 +1,10 @@
+from django.db.models import Count, Sum, Q
 from django.db import transaction
 
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, status, viewsets
 
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
 
 from .filters import ClienteFilter
@@ -43,3 +44,24 @@ class ClienteViewSet(RespostasPtMixin, viewsets.ModelViewSet):
         dados = ClienteSerializer(cliente).data
         dados["pontos_ganhos"] = ganhos
         return Response(dados, status=status.HTTP_200_OK)
+
+@api_view(["GET"])
+def resumo(request):
+    """Retorna o resumo dos clientes cadastrados."""
+    dados = Cliente.objects.aggregate(
+        total_clientes=Count("id"),
+        bronze=Count("id", filter=Q(nivel=Cliente.Nivel.BRONZE)),
+        prata=Count("id", filter=Q(nivel=Cliente.Nivel.PRATA)),
+        ouro=Count("id", filter=Q(nivel=Cliente.Nivel.OURO)),
+        total_pontos=Sum("pontos", default=0),
+    )
+
+    return Response({
+        "total_clientes": dados["total_clientes"],
+        "por_nivel": {
+            "bronze": dados["bronze"],
+            "prata": dados["prata"],
+            "ouro": dados["ouro"],
+        },
+        "total_pontos": dados["total_pontos"],
+    })
