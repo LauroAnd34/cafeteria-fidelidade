@@ -98,13 +98,13 @@ class CompraAPITest(APITestCase):
         )
         r = self.client.get(f"/api/compras/?cliente={outro.id}")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual([c["cliente_nome"] for c in r.data], ["Bia"])
+        self.assertEqual([c["cliente_nome"] for c in r.data["results"]], ["Bia"])
 
     def test_filtro_por_produto(self):
         self.criar([{"produto": self.cafe.id, "quantidade": 1}])
         self.criar([{"produto": self.bolo.id, "quantidade": 1}])
         r = self.client.get(f"/api/compras/?produto={self.bolo.id}")
-        self.assertEqual(len(r.data), 1)
+        self.assertEqual(len(r.data["results"]), 1)
 
     def test_filtro_cliente_invalido_retorna_400(self):
         self.assertEqual(self.client.get("/api/compras/?cliente=999").status_code, 400)

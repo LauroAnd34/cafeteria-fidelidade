@@ -63,7 +63,7 @@ class ResgateAPITest(APITestCase):
         )
         r = self.client.get(f"/api/resgates/?cliente={outro.id}")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual([x["cliente_nome"] for x in r.data], ["Bia"])
+        self.assertEqual([x["cliente_nome"] for x in r.data["results"]], ["Bia"])
 
     def test_patch_altera_so_a_descricao(self):
         resgate_id = self.criar(descricao="antiga").data["id"]
