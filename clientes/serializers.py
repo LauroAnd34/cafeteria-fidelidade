@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal
 
 from rest_framework import serializers
@@ -30,6 +31,14 @@ class ClienteSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('Os pontos não podem ser negativos.')
         return value
 
+    def validate_telefone(self, value):
+        if not value:
+            return value
+        if not re.fullmatch(r'\d{10,11}', value):
+            raise serializers.ValidationError(
+                'Informe somente números, com DDD (10 ou 11 dígitos).'
+            )
+        return value
 
 class AdicionarPontosSerializer(serializers.Serializer):
     valor_compra = serializers.DecimalField(
