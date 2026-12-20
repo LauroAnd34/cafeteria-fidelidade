@@ -38,10 +38,10 @@ class ClienteAPITest(APITestCase):
         self.assertEqual(r.status_code, 404)
         self.assertEqual(r.data['detail'], 'Cliente não encontrado.')
 
-    def test_pontos_nao_negativos(self):
-        r = self.client.post('/api/clientes/', {'nome': 'Caio', 'email': 'caio@email.com', 'pontos': -5}, format='json')
-        self.assertEqual(r.status_code, 400)
-        self.assertIn('pontos', r.data)
+    def test_pontos_sao_somente_leitura_na_api(self):
+        r = self.client.post('/api/clientes/', {'nome': 'Caio', 'email': 'caio@email.com', 'pontos': 500}, format='json')
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.data['pontos'], 0)
 
     def test_filtro_por_nivel(self):
         Cliente.objects.create(nome='Davi', email='davi@email.com', pontos=150)

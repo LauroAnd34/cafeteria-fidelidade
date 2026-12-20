@@ -196,6 +196,8 @@ As novas rotas, regras e exemplos estão integrados à `main`. A API de `cliente
 | Felipe Robledo Carvalho Torres — API/regras | Serializers, ViewSets, rotas, filtros, cálculo de pontos e resposta `409` para registros em uso. |
 | Allan Lima Alves — testes/docs | Testes das novas rotas e regras, atualização do README e exemplos de requisições. |
 
+> Observação sobre a formação: Caio Eduardo Lima Araújo não participou da Entrega 2; não respondeu às mensagens nem procurou o grupo durante a organização e execução das tarefas. Por isso, não há commits dele nem uma atribuição de tarefa em seu nome neste repositório.
+
 ### Fluxo de integração
 
 Cada integrante deve trabalhar em uma branch própria e abrir um Pull Request para `main`. Antes do merge, execute:
@@ -287,6 +289,8 @@ Filtros disponíveis:
 /api/resgates/?cliente=1
 /api/resgates/?produto=3
 ```
+
+Uma coleção opcional de requisições para importar no Postman ou Insomnia está em [`docs/colecao-api.json`](docs/colecao-api.json).
 
 ### Exemplos de JSON
 

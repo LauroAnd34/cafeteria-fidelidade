@@ -9,11 +9,10 @@ class ClienteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cliente
         fields = ['id', 'nome', 'email', 'telefone', 'pontos', 'nivel', 'data_cadastro']
-        read_only_fields = ['id', 'nivel', 'data_cadastro']
+        read_only_fields = ['id', 'pontos', 'nivel', 'data_cadastro']
         # desliga as checagens automáticas para usar as nossas mensagens
         extra_kwargs = {
             'email': {'validators': []},
-            'pontos': {'min_value': None},
         }
 
     def validate_email(self, value):

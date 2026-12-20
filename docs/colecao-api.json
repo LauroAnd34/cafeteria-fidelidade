@@ -1,0 +1,101 @@
+{
+  "info": {
+    "name": "Cafeteria Fidelidade - Entrega 2",
+    "description": "Requisições principais da API para demonstração da Entrega 2.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "clienteId", "value": "1" },
+    { "key": "produtoId", "value": "1" },
+    { "key": "compraId", "value": "1" },
+    { "key": "resgateId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Listar clientes",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/clientes/" }
+        },
+        {
+          "name": "Resumo dos clientes",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/clientes/resumo/" }
+        },
+        {
+          "name": "Cadastrar cliente",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@example.com\",\n  \"telefone\": \"98999990000\"\n}" },
+            "url": "{{baseUrl}}/api/clientes/"
+          }
+        },
+        {
+          "name": "Adicionar pontos",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"valor_compra\": 57.90\n}" },
+            "url": "{{baseUrl}}/api/clientes/{{clienteId}}/adicionar_pontos/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Produtos",
+      "item": [
+        {
+          "name": "Listar produtos",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/produtos/" }
+        },
+        {
+          "name": "Cadastrar produto",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Café expresso\",\n  \"descricao\": \"Café curto\",\n  \"preco\": \"8.00\",\n  \"disponivel\": true\n}" },
+            "url": "{{baseUrl}}/api/produtos/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compras",
+      "item": [
+        {
+          "name": "Listar compras por cliente",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/compras/?cliente={{clienteId}}" }
+        },
+        {
+          "name": "Registrar compra",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"cliente\": {{clienteId}},\n  \"itens\": [\n    {\n      \"produto\": {{produtoId}},\n      \"quantidade\": 2,\n      \"preco_unitario\": \"8.00\"\n    }\n  ],\n  \"observacao\": \"Pedido no balcão\"\n}" },
+            "url": "{{baseUrl}}/api/compras/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resgates",
+      "item": [
+        {
+          "name": "Listar resgates por cliente",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/resgates/?cliente={{clienteId}}" }
+        },
+        {
+          "name": "Registrar resgate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"cliente\": {{clienteId}},\n  \"produto\": {{produtoId}},\n  \"pontos_utilizados\": 10,\n  \"descricao\": \"Resgate de bebida\"\n}" },
+            "url": "{{baseUrl}}/api/resgates/"
+          }
+        }
+      ]
+    }
+  ]
+}
