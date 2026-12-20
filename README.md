@@ -51,6 +51,7 @@ Nível: **bronze** até 99 pontos, **prata** a partir de 100 e **ouro** a partir
 | GET | `/api/clientes/?nivel=prata` | filtra por nível (`bronze`, `prata`, `ouro`) | 200; 400 se o nível for inválido |
 | GET | `/api/clientes/?search=ana` | busca por parte do nome ou do e-mail | 200 |
 | GET | `/api/clientes/?ordering=-pontos` | ordena por `nome`, `pontos` ou `data_cadastro` (com `-` fica decrescente) | 200 |
+| GET | `/api/clientes/resumo/` | retorna total de clientes, quantidade por nível e total de pontos | 200 |
 | POST | `/api/clientes/` | cadastra um cliente | 201; 400 se os dados forem inválidos |
 | GET | `/api/clientes/{id}/` | consulta um cliente | 200; 404 se não existir |
 | PUT / PATCH | `/api/clientes/{id}/` | substitui ou edita um cliente | 200; 400/404 |
@@ -69,6 +70,26 @@ Content-Type: application/json
 ```
 
 Resposta: o cliente atualizado, com o campo extra `pontos_ganhos`. Se `valor_compra` faltar, for zero, negativo ou não for número, a resposta é 400.
+
+### Resumo dos clientes
+
+```http
+GET /api/clientes/resumo/
+```
+
+Exemplo de resposta:
+
+```json
+{
+  "total_clientes": 4,
+  "por_nivel": {
+    "bronze": 2,
+    "prata": 1,
+    "ouro": 1
+  },
+  "total_pontos": 509
+}
+```
 
 ## Exemplos de uso
 
